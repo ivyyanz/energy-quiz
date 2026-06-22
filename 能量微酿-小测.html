@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能量微酿 · 3分钟能量初探</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;1,400;1,500&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+
+  :root{
+    --cream: #F7F4EC;
+    --card: #FDFCF9;
+    --sage: #4A5B43;
+    --sage-light: #6B7A62;
+    --gold: #A07C3E;
+    --ink: #3D3530;
+    --ink-soft: #6B6258;
+    --line: #E2DDD0;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html, body{
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .stage{
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+  }
+
+  /* ambient leaf decoration, echoing her poster's botanical motif */
+  .leaf-deco{
+    position: absolute;
+    top: -30px;
+    right: -10px;
+    width: 90px;
+    height: 90px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 28px;
+    padding: 40px 28px 32px;
+    box-shadow: 0 2px 24px rgba(74,91,67,0.08);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ENERGY LINE — the signature element. A single organic line that
+     grows as the person answers, standing in for an energy reading
+     filling in, rather than a generic progress bar. */
+  .energy-line-wrap{
+    height: 36px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .energy-line-wrap svg{ width:100%; height:36px; overflow: visible; }
+  .energy-path-bg{
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .energy-path-fg{
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    transition: stroke-dashoffset 0.9s cubic-bezier(.4,0,.2,1);
+  }
+  .energy-dot{
+    fill: var(--gold);
+    r: 4;
+    transition: cx 0.9s cubic-bezier(.4,0,.2,1);
+  }
+
+  .eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--sage-light);
+    text-transform: uppercase;
+    font-family: 'EB Garamond', serif;
+    margin-bottom: 6px;
+  }
+
+  .step-count{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    font-family: 'EB Garamond', serif;
+    letter-spacing: 0.05em;
+  }
+
+  .panel{
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    animation: rise 0.45s ease both;
+  }
+  .panel.active{ display: flex; }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* INTRO PANEL */
+  .intro-title{
+    font-family: 'Noto Serif SC', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--sage);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .intro-sub{
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--gold);
+    margin-bottom: 22px;
+  }
+  .intro-desc{
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+  .intro-desc b{ color: var(--ink); font-weight: 500; }
+
+  .btn{
+    background: var(--sage);
+    color: #FDFCF9;
+    border: none;
+    border-radius: 999px;
+    padding: 15px 0;
+    font-size: 15px;
+    font-family: 'Noto Sans SC', sans-serif;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.15s ease, background 0.2s ease;
+    margin-top: auto;
+  }
+  .btn:hover{ background: #3d4b37; }
+  .btn:active{ transform: scale(0.98); }
+
+  .btn-ghost{
+    background: transparent;
+    color: var(--sage);
+    border: 1px solid var(--sage);
+  }
+  .btn-ghost:hover{ background: rgba(74,91,67,0.06); }
+
+  /* QUESTION PANELS */
+  .q-text{
+    font-family: 'Noto Serif SC', serif;
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .options{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .opt{
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .opt:hover{ border-color: var(--sage-light); background: #FBFAF6; }
+  .opt.selected{
+    border-color: var(--sage);
+    background: #F2F4EF;
+  }
+
+  .opt .opt-letter{
+    color: var(--gold);
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    margin-right: 8px;
+  }
+
+  textarea.opt-text{
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--ink);
+    resize: none;
+    min-height: 110px;
+    line-height: 1.6;
+    background: #fff;
+  }
+  textarea.opt-text:focus{ outline: none; border-color: var(--sage); }
+  textarea.opt-text::placeholder{ color: #B7AF9E; }
+
+  .nav-row{
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .nav-row .btn{ margin-top: 0; }
+  .btn-back{
+    flex: 0 0 auto;
+    width: 48px;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-next{ flex: 1; }
+  .btn-next:disabled{
+    background: #D8D2C2;
+    cursor: not-allowed;
+  }
+
+  /* RESULT PANEL */
+  .result-eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--sage-light);
+    text-transform: uppercase;
+    font-family: 'EB Garamond', serif;
+    margin-bottom: 10px;
+  }
+  .result-type{
+    font-family: 'Noto Serif SC', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--sage);
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .result-en{
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+  .result-divider{
+    width: 36px;
+    height: 1px;
+    background: var(--line);
+    margin-bottom: 18px;
+  }
+  .result-desc{
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .result-quote-label{
+    font-size: 12px;
+    color: var(--sage-light);
+    margin-bottom: 6px;
+    font-family: 'EB Garamond', serif;
+    letter-spacing: 0.04em;
+  }
+  .result-quote{
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #F2F4EF;
+    border-left: 2px solid var(--sage);
+    padding: 10px 14px;
+    border-radius: 0 10px 10px 0;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .cta-box{
+    background: #FAF6EC;
+    border: 1px solid #E7D9B8;
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+    margin-top: auto;
+  }
+  .cta-line{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .cta-handle{
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .restart-link{
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <svg class="leaf-deco" viewBox="0 0 100 100" fill="none">
+    <path d="M50 95 C 50 70, 45 50, 30 20 M50 95 C 50 70, 55 50, 70 20" stroke="#4A5B43" stroke-width="1.2"/>
+    <path d="M40 60 C 35 55, 30 50, 22 42 M60 60 C 65 55, 70 50, 78 42" stroke="#4A5B43" stroke-width="1"/>
+    <path d="M44 40 C 40 36, 36 32, 30 26 M56 40 C 60 36, 64 32, 70 26" stroke="#4A5B43" stroke-width="1"/>
+  </svg>
+
+  <div class="card">
+
+    <div class="energy-line-wrap">
+      <svg viewBox="0 0 380 36" preserveAspectRatio="none">
+        <path class="energy-path-bg" d="M5 28 Q 95 8, 190 24 T 375 14"/>
+        <path id="energyFg" class="energy-path-fg" d="M5 28 Q 95 8, 190 24 T 375 14"/>
+        <circle id="energyDot" class="energy-dot" cx="5" cy="28"/>
+      </svg>
+    </div>
+
+    <!-- INTRO -->
+    <div class="panel active" data-panel="intro">
+      <div class="eyebrow">ENERGY GLIMPSE</div>
+      <div class="intro-title">能量微酿</div>
+      <div class="intro-sub">3-Minute Energy Check</div>
+      <div class="intro-desc">
+        不用想太多，<br>
+        <b>跟着第一感觉选就好。</b><br><br>
+        5道小问题，3分钟，<br>
+        帮你先读懂——现在的状态，<br>
+        是哪一种卡住了。
+      </div>
+      <button class="btn" onclick="goTo(1)">开始 →</button>
+    </div>
+
+    <!-- Q1 -->
+    <div class="panel" data-panel="q1">
+      <div class="step-count">1 / 5</div>
+      <div class="q-text">最近你常感觉到的是？</div>
+      <div class="options" data-q="1">
+        <div class="opt" data-val="A"><span class="opt-letter">A</span>疲惫，做什么都没力气</div>
+        <div class="opt" data-val="B"><span class="opt-letter">B</span>烦躁，容易被小事点燃</div>
+        <div class="opt" data-val="C"><span class="opt-letter">C</span>空虚，好像少了什么但说不清</div>
+        <div class="opt" data-val="D"><span class="opt-letter">D</span>还行，只是有点找不到方向</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="goTo(0)">←</button>
+        <button class="btn btn-next" id="next1" onclick="goTo(2)" disabled>下一题</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="panel" data-panel="q2">
+      <div class="step-count">2 / 5</div>
+      <div class="q-text">想到那个让你卡住的人或事，身体的反应是？</div>
+      <div class="options" data-q="2">
+        <div class="opt" data-val="A"><span class="opt-letter">A</span>紧绷，肩膀或胸口发紧</div>
+        <div class="opt" data-val="B"><span class="opt-letter">B</span>沉重，像被压住一样</div>
+        <div class="opt" data-val="C"><span class="opt-letter">C</span>麻木，没什么感觉了</div>
+        <div class="opt" data-val="D"><span class="opt-letter">D</span>有点烧，是焦虑但还有冲劲</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="goTo(1)">←</button>
+        <button class="btn btn-next" id="next2" onclick="goTo(3)" disabled>下一题</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="panel" data-panel="q3">
+      <div class="step-count">3 / 5</div>
+      <div class="q-text">你现在最常做的事是？</div>
+      <div class="options" data-q="3">
+        <div class="opt" data-val="A"><span class="opt-letter">A</span>反复回想同一件事，停不下来</div>
+        <div class="opt" data-val="B"><span class="opt-letter">B</span>想做点什么，但提不起劲开始</div>
+        <div class="opt" data-val="C"><span class="opt-letter">C</span>把自己埋进忙碌里，不让自己想</div>
+        <div class="opt" data-val="D"><span class="opt-letter">D</span>已经在动了，但不确定方向对不对</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="goTo(2)">←</button>
+        <button class="btn btn-next" id="next3" onclick="goTo(4)" disabled>下一题</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="panel" data-panel="q4">
+      <div class="step-count">4 / 5</div>
+      <div class="q-text">如果用一个词形容现在的自己？</div>
+      <div class="options" data-q="4">
+        <div class="opt" data-val="A"><span class="opt-letter">A</span>累</div>
+        <div class="opt" data-val="B"><span class="opt-letter">B</span>卡</div>
+        <div class="opt" data-val="C"><span class="opt-letter">C</span>空</div>
+        <div class="opt" data-val="D"><span class="opt-letter">D</span>急</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="goTo(3)">←</button>
+        <button class="btn btn-next" id="next4" onclick="goTo(5)" disabled>下一题</button>
+      </div>
+    </div>
+
+    <!-- Q5 open -->
+    <div class="panel" data-panel="q5">
+      <div class="step-count">5 / 5 · 最后一题</div>
+      <div class="q-text">用一句话，写下你现在最想问的问题。</div>
+      <textarea class="opt-text" id="openAnswer" placeholder="例如：我该不该换工作？这段关系还有没有可能？"></textarea>
+      <div class="nav-row" style="margin-top:14px;">
+        <button class="btn btn-back" onclick="goTo(4)">←</button>
+        <button class="btn btn-next" onclick="showResult()">查看我的能量初探 →</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="panel" data-panel="result">
+      <div class="result-eyebrow" id="resultEyebrow">YOUR ENERGY TYPE</div>
+      <div class="result-type" id="resultType">耗损型</div>
+      <div class="result-en" id="resultEn">Depleted</div>
+      <div class="result-divider"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-quote-label">你写下的问题</div>
+      <div class="result-quote" id="resultQuote"></div>
+      <div class="cta-box">
+        <div class="cta-line">
+          这只是表层的快照。<br>
+          带着这句话 DM 我「初探」，<br>
+          我会针对你写的这句话，给你一段微解读。
+        </div>
+        <div class="cta-handle">@y.soul_1111　|　@ivy_yanz</div>
+      </div>
+      <div class="restart-link" onclick="restart()">重新测一次</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const answers = { q1:null, q2:null, q3:null, q4:null, open:'' };
+  const panels = ['intro','q1','q2','q3','q4','q5','result'];
+  const energyPathLen = 600; // matches stroke-dasharray
+  // approximate points along the path at t=0..1 for the dot (visual only, simplified)
+  const dotPositions = [5, 96, 190, 285, 375]; // x positions roughly along curve per step
+
+  function setPanel(idx){
+    panels.forEach((p,i)=>{
+      document.querySelector(`[data-panel="${p}"]`).classList.toggle('active', i===idx);
+    });
+  }
+
+  function updateEnergyLine(step){
+    // step 0..5 maps progress of the energy line filling in
+    const pct = step/5;
+    const fg = document.getElementById('energyFg');
+    const dot = document.getElementById('energyDot');
+    const offset = energyPathLen - (energyPathLen*pct);
+    fg.style.strokeDashoffset = offset;
+    const xIdx = Math.min(step, dotPositions.length-1);
+    dot.setAttribute('cx', dotPositions[xIdx]);
+  }
+
+  function goTo(idx){
+    setPanel(idx);
+    updateEnergyLine(idx);
+    window.scrollTo(0,0);
+  }
+
+  document.querySelectorAll('.options').forEach(group=>{
+    const qnum = group.dataset.q;
+    group.querySelectorAll('.opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        group.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        answers['q'+qnum] = opt.dataset.val;
+        document.getElementById('next'+qnum).disabled = false;
+      });
+    });
+  });
+
+  const TYPES = {
+    A: {
+      type: '耗损型', en: 'Depleted',
+      desc: '你的能量不是不够，是一直在漏。可能是某段关系、某件没说出口的委屈，或长期没被照顾的情绪，正在悄悄抽走你的力气。这个阶段最需要的不是再撑一下，而是先找到那个漏口，把它堵住。'
+    },
+    B: {
+      type: '淤堵型', en: 'Stagnant',
+      desc: '能量没有少，是卡住了，流不动。你想动，但好像有什么东西挡在中间——可能是一个没说清楚的心结，或者一个还没做的决定。这个阶段需要的不是用力推，而是先松开那个卡点。'
+    },
+    C: {
+      type: '隔离型', en: 'Numbed',
+      desc: '你用麻木或忙碌，悄悄把自己保护起来了。不是不在乎，是太在乎，所以选择先不去感觉。这个阶段最需要的，是先被看见、被接住，而不是马上被分析或被建议。'
+    },
+    D: {
+      type: '待启动型', en: 'Unfocused',
+      desc: '你的能量是够的，只是方向还不够清楚。你已经在动了，只是不确定这个方向对不对。这个阶段需要的不是更多动力，而是一次聚焦——把模糊的方向，变成清楚的下一步。'
+    }
+  };
+
+  function computeResult(){
+    const tally = {A:0,B:0,C:0,D:0};
+    ['q1','q2','q3','q4'].forEach(q=>{
+      if(answers[q]) tally[answers[q]]++;
+    });
+    let top = 'A', max = -1;
+    Object.keys(tally).forEach(k=>{
+      if(tally[k] > max){ max = tally[k]; top = k; }
+    });
+    return TYPES[top];
+  }
+
+  function showResult(){
+    answers.open = document.getElementById('openAnswer').value.trim();
+    const result = computeResult();
+    document.getElementById('resultType').textContent = result.type;
+    document.getElementById('resultEn').textContent = result.en;
+    document.getElementById('resultDesc').textContent = result.desc;
+    document.getElementById('resultQuote').textContent = answers.open || '（这次没有写下问题，没关系，下次想到了再跟我说也可以。）';
+    setPanel(6);
+    updateEnergyLine(5);
+    window.scrollTo(0,0);
+  }
+
+  function restart(){
+    Object.keys(answers).forEach(k=> answers[k] = k==='open' ? '' : null);
+    document.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+    document.querySelectorAll('.btn-next').forEach(b=>{ if(b.id) b.disabled = true; });
+    document.getElementById('openAnswer').value = '';
+    goTo(0);
+  }
+</script>
+
+</body>
+</html>
